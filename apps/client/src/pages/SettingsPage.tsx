@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
 import { userApi } from '../lib/api';
+import { useTheme } from '../hooks/useTheme';
+import { useDigest } from '../hooks/useDigest';
 import type { UserDto } from '@repo/shared';
 
 export function SettingsPage() {
+  const { theme, toggleTheme } = useTheme();
+  const { push, voice } = useDigest();
+
   const [profile, setProfile] = useState<UserDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -11,6 +16,7 @@ export function SettingsPage() {
   const [digestTime, setDigestTime] = useState(6);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [cacheMessage, setCacheMessage] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadSettings() {
@@ -27,7 +33,7 @@ export function SettingsPage() {
         setLoading(false);
       }
     }
-    loadSettings();
+    void loadSettings();
   }, []);
 
   const handleSave = async (e: React.FormEvent) => {
@@ -38,7 +44,7 @@ export function SettingsPage() {
 
     try {
       const updated = await userApi.updateProfile({
-        name: name || undefined,
+        name: name.trim() || undefined,
         isActive,
         digestTime,
       });
@@ -55,6 +61,19 @@ export function SettingsPage() {
     }
   };
 
+  const handleClearCache = async () => {
+    setCacheMessage(null);
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      setCacheMessage('Local offline cache cleared.');
+    } catch {
+      setCacheMessage('Could not clear browser cache.');
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex justify-center py-12">
@@ -63,125 +82,192 @@ export function SettingsPage() {
     );
   }
 
-  // Generate hours array (0 to 23)
   const hours = Array.from({ length: 24 }, (_, i) => {
     const suffix = i >= 12 ? 'PM' : 'AM';
     const displayHour = i % 12 === 0 ? 12 : i % 12;
     return {
       value: i,
-      label: `${String(i).padStart(2, '0')}:00 (${displayHour} ${suffix})`,
+      label: `${String(i).padStart(2, '0')}:00 UTC (${displayHour} ${suffix})`,
     };
   });
 
   return (
-    <div className="w-full max-w-xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
-        <p className="text-sm text-ink-500 dark:text-ink-400">
-          Configure your personal details and daily email digest preferences.
+    <div className="space-y-6">
+      <div className="border-b border-ink-250 pb-5 dark:border-ink-700">
+        <h1 className="font-headline text-2xl font-semibold tracking-tight text-ink-900 dark:text-ink-50">
+          Settings
+        </h1>
+        <p className="mt-1 text-sm text-ink-500 dark:text-ink-300">
+          Manage your Google account, daily delivery schedule, and local cache.
         </p>
       </div>
 
-      <div className="rounded-lg border border-ink-200 bg-white p-6 shadow-sm dark:border-ink-800 dark:bg-ink-900">
-        <form onSubmit={handleSave} className="space-y-6">
+      {/* Google Account */}
+      <section className="rounded-lg border border-ink-250 bg-white p-5 dark:border-ink-700 dark:bg-ink-900">
+        <h2 className="font-headline text-base font-semibold text-ink-900 dark:text-ink-50">Google account</h2>
+        <p className="mt-1 text-xs text-ink-500 dark:text-ink-300">
+          Your inbox email is managed by your Google OAuth credentials.
+        </p>
+        <div className="mt-3 rounded-md border border-ink-250 bg-ink-50 px-3 py-2 font-mono text-xs text-ink-700 dark:border-ink-700 dark:bg-ink-950 dark:text-ink-200">
+          {profile?.email || 'Not available'}
+        </div>
+      </section>
+
+      {/* Delivery Schedule */}
+      <section className="rounded-lg border border-ink-250 bg-white p-5 dark:border-ink-700 dark:bg-ink-900">
+        <h2 className="font-headline text-base font-semibold text-ink-900 dark:text-ink-50">Delivery schedule</h2>
+        <form onSubmit={handleSave} className="mt-4 space-y-5">
           {successMessage && (
-            <div role="alert" className="rounded-md bg-status-completed-bg px-3 py-2 text-sm text-status-completed">
+            <div role="alert" className="rounded-md bg-status-completed-bg px-3 py-2 text-xs text-status-completed">
               {successMessage}
             </div>
           )}
 
           {errorMessage && (
-            <div role="alert" className="rounded-md bg-status-failed-bg px-3 py-2 text-sm text-status-failed">
+            <div role="alert" className="rounded-md bg-status-failed-bg px-3 py-2 text-xs text-status-failed">
               {errorMessage}
             </div>
           )}
 
-          <div className="space-y-2">
-            <label htmlFor="email" className="block text-sm font-medium text-ink-700 dark:text-ink-300">
-              Email Address
-            </label>
-            <input
-              type="email"
-              id="email"
-              value={profile?.email || ''}
-              disabled
-              className="w-full rounded-md border border-ink-250 bg-ink-100 px-3 py-2 text-sm text-ink-500 cursor-not-allowed dark:border-ink-700 dark:bg-ink-950 dark:text-ink-400"
-            />
-            <p className="text-xs text-ink-400">Your email address is managed via your Google account credentials.</p>
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="name" className="block text-sm font-medium text-ink-700 dark:text-ink-300">
-              Full Name
+          <div className="space-y-1.5">
+            <label htmlFor="name" className="block text-xs font-medium text-ink-600 dark:text-ink-300">
+              Display name
             </label>
             <input
               type="text"
               id="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
-              className="w-full rounded-md border border-ink-300 bg-white px-3 py-2 text-sm text-ink-900 transition-colors focus:border-accent-500 focus:outline-none dark:border-ink-700 dark:bg-ink-950 dark:text-ink-100"
+              placeholder="Enter your name"
+              className="w-full rounded-md border border-ink-250 bg-ink-50 px-3 py-2 text-sm text-ink-900 focus:border-accent-600 focus:outline-none dark:border-ink-700 dark:bg-ink-950 dark:text-ink-100"
             />
           </div>
 
-          <hr className="border-ink-200 dark:border-ink-800" />
-
-          <div className="space-y-4">
-            <h2 className="text-lg font-semibold">Digest Preferences</h2>
-
-            <div className="flex items-start gap-3">
-              <div className="flex h-5 items-center">
-                <input
-                  type="checkbox"
-                  id="isActive"
-                  checked={isActive}
-                  onChange={(e) => setIsActive(e.target.checked)}
-                  className="h-4 w-4 rounded border-ink-300 text-accent-600 focus:ring-accent-500 dark:border-ink-700 dark:bg-ink-950"
-                />
-              </div>
-              <div className="text-sm">
-                <label htmlFor="isActive" className="font-medium text-ink-700 dark:text-ink-300">
-                  Enable Daily Digests
-                </label>
-                <p className="text-xs text-ink-400">
-                  When checked, we will automatically fetch and compile summaries of your emails.
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label htmlFor="digestTime" className="block text-sm font-medium text-ink-700 dark:text-ink-300">
-                Scheduled Delivery Hour (UTC)
-              </label>
-              <select
-                id="digestTime"
-                value={digestTime}
-                onChange={(e) => setDigestTime(Number(e.target.value))}
-                className="w-full rounded-md border border-ink-300 bg-white px-3 py-2 text-sm text-ink-900 transition-colors focus:border-accent-500 focus:outline-none dark:border-ink-700 dark:bg-ink-950 dark:text-ink-100"
-              >
-                {hours.map((hour) => (
-                  <option key={hour.value} value={hour.value}>
-                    {hour.label}
-                  </option>
-                ))}
-              </select>
-              <p className="text-xs text-ink-400">
-                Choose the UTC hour when your daily summary should be generated and push notifications dispatched.
-              </p>
-            </div>
+          <div className="space-y-1.5">
+            <label htmlFor="digestTime" className="block text-xs font-medium text-ink-600 dark:text-ink-300">
+              Daily delivery hour (UTC)
+            </label>
+            <select
+              id="digestTime"
+              value={digestTime}
+              onChange={(e) => setDigestTime(Number(e.target.value))}
+              className="w-full rounded-md border border-ink-250 bg-ink-50 px-3 py-2 font-mono text-sm text-ink-900 focus:border-accent-600 focus:outline-none dark:border-ink-700 dark:bg-ink-950 dark:text-ink-100"
+            >
+              {hours.map((h) => (
+                <option key={h.value} value={h.value}>
+                  {h.label}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <div className="pt-2">
+          <div className="flex items-center justify-between border-t border-ink-250 pt-4 dark:border-ink-700">
+            <div>
+              <span className="block text-sm font-medium text-ink-900 dark:text-ink-100">
+                Daily digest active
+              </span>
+              <span className="block text-xs text-ink-500 dark:text-ink-300">
+                Pause or resume scheduled runs.
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              id="isActive"
+              checked={isActive}
+              onChange={(e) => setIsActive(e.target.checked)}
+              className="h-4 w-4 rounded border-ink-300 text-accent-600 focus:ring-accent-600"
+            />
+          </div>
+
+          <div className="flex justify-end">
             <button
               type="submit"
               disabled={saving}
-              className="w-full flex justify-center items-center rounded-md bg-accent-600 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-700 disabled:opacity-50"
+              className="rounded-md bg-accent-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-500 disabled:opacity-50 dark:bg-accent-500 dark:hover:bg-accent-600"
             >
-              {saving ? 'Saving...' : 'Save Settings'}
+              {saving ? 'Saving…' : 'Save schedule'}
             </button>
           </div>
         </form>
-      </div>
+      </section>
+
+      {/* Preferences & Local Cache */}
+      <section className="rounded-lg border border-ink-250 bg-white p-5 dark:border-ink-700 dark:bg-ink-900">
+        <h2 className="font-headline text-base font-semibold text-ink-900 dark:text-ink-50">
+          Preferences &amp; local cache
+        </h2>
+        <div className="mt-4 divide-y divide-ink-250 dark:divide-ink-700">
+          <div className="flex items-center justify-between py-3">
+            <div>
+              <span className="block text-sm font-medium text-ink-900 dark:text-ink-100">Appearance</span>
+              <span className="block text-xs text-ink-500 dark:text-ink-300">
+                Current theme: {theme === 'dark' ? 'Dark' : 'Light'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="rounded-md border border-ink-250 px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-100 dark:border-ink-700 dark:text-ink-200 dark:hover:bg-ink-800"
+            >
+              Switch to {theme === 'dark' ? 'light' : 'dark'}
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between py-3">
+            <div>
+              <span className="block text-sm font-medium text-ink-900 dark:text-ink-100">Push notifications</span>
+              <span className="block text-xs text-ink-500 dark:text-ink-300">
+                {!push.supported
+                  ? 'Not supported in this browser'
+                  : push.enabled
+                    ? 'Enabled on this device'
+                    : 'Off'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={push.toggle}
+              disabled={!push.supported || push.permission === 'denied'}
+              className="rounded-md border border-ink-250 px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-100 disabled:opacity-40 dark:border-ink-700 dark:text-ink-200 dark:hover:bg-ink-800"
+            >
+              {push.enabled ? 'Disable' : 'Enable'}
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between py-3">
+            <div>
+              <span className="block text-sm font-medium text-ink-900 dark:text-ink-100">Voice announcements</span>
+              <span className="block text-xs text-ink-500 dark:text-ink-300">
+                {!voice.supported ? 'Not supported' : voice.enabled ? 'Enabled' : 'Off'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={voice.toggle}
+              disabled={!voice.supported}
+              className="rounded-md border border-ink-250 px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-100 disabled:opacity-40 dark:border-ink-700 dark:text-ink-200 dark:hover:bg-ink-800"
+            >
+              {voice.enabled ? 'Disable' : 'Enable'}
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between pt-3">
+            <div>
+              <span className="block text-sm font-medium text-ink-900 dark:text-ink-100">Local cache</span>
+              <span className="block text-xs text-ink-500 dark:text-ink-300">
+                {cacheMessage || 'Clear cached PWA assets and offline snapshots.'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleClearCache}
+              className="rounded-md border border-ink-250 px-3 py-1.5 text-xs font-medium text-status-failed hover:bg-status-failed-bg dark:border-ink-700"
+            >
+              Clear cache
+            </button>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

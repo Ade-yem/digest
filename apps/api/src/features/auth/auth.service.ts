@@ -19,11 +19,15 @@ import { GoogleAuthRepository } from '../google/google.service';
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
-  private oauth2Client = new google.auth.OAuth2({
-    clientId:  ENV.GOOGLE_CLIENT_ID,
-    clientSecret: ENV.GOOGLE_CLIENT_SECRET,
-    redirectUri: `${ENV.APP_URL}/auth/google/callback`,
-  });
+  private createOAuth2Client() {
+    return new google.auth.OAuth2({
+      clientId: ENV.GOOGLE_CLIENT_ID,
+      clientSecret: ENV.GOOGLE_CLIENT_SECRET,
+      redirectUri:
+        ENV.GOOGLE_REDIRECT_URI || `${ENV.APP_URL}/auth/google/callback`,
+    });
+  }
+
   constructor(
     private jwtService: JwtService,
     private userService: UserService,
@@ -88,7 +92,11 @@ export class AuthService {
       );
     }
 
-    const matched = await comparePassword(password, user.passwordHash!);
+    if (!user.passwordHash) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const matched = await comparePassword(password, user.passwordHash);
     if (!matched) {
       throw new UnauthorizedException('Invalid credentials');
     }
@@ -112,9 +120,11 @@ export class AuthService {
    * @returns {string} The fully formed Google OAuth2 login URL.
    */
   getGoogleAuthUrl(): string {
-    return this.oauth2Client.generateAuthUrl({
+    const client = this.createOAuth2Client();
+    return client.generateAuthUrl({
       access_type: 'offline',
       prompt: 'consent',
+      include_granted_scopes: true,
       scope: this.googleAuth.scopes,
     });
   }
@@ -131,9 +141,22 @@ export class AuthService {
   ): Promise<{ token: string; user: UserDto }> {
     try {
       // Exchange authorization code for token
-      const { tokens } = await this.oauth2Client.getToken(code);
-      this.oauth2Client.setCredentials(tokens);
-      const oauth2 = google.oauth2({ version: 'v2', auth: this.oauth2Client });
+      const client = this.createOAuth2Client();
+      const { tokens } = await client.getToken(code);
+
+      const grantedScopes = (tokens.scope ?? '').split(/\s+/).filter(Boolean);
+      const hasGmailReadonly = grantedScopes.includes(
+        'https://www.googleapis.com/auth/gmail.readonly',
+      );
+      if (!hasGmailReadonly) {
+        this.logger.warn(
+          `Google OAuth completed without gmail.readonly scope. Granted: [${grantedScopes.join(', ')}]`,
+        );
+        throw new BadRequestException('missing_gmail_scope');
+      }
+
+      client.setCredentials(tokens);
+      const oauth2 = google.oauth2({ version: 'v2', auth: client });
       const { data } = await oauth2.userinfo.get();
       if (!data.email) {
         throw new BadRequestException(
@@ -153,7 +176,7 @@ export class AuthService {
         upsertedUser.id,
         data.id || '',
         tokens.refresh_token || '',
-        this.googleAuth.scopes,
+        grantedScopes,
       );
       this.logger.log('Google credentials saved successfully');
       // Sign JWT

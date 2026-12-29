@@ -4,14 +4,14 @@ import { useTheme } from '../hooks/useTheme';
 import { useDigest } from '../hooks/useDigest';
 import { BellIcon, BellOffIcon, LogoutIcon, MoonIcon, SpeakerIcon, SpeakerOffIcon, SunIcon } from './icons';
 
-const toggleButtonClasses =
-  'rounded-md p-2 text-ink-500 hover:bg-ink-100 hover:text-ink-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100';
+const iconBtnClasses =
+  'flex h-9 w-9 items-center justify-center rounded-md text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600 dark:text-ink-300 dark:hover:bg-ink-800 dark:hover:text-ink-50 dark:focus-visible:ring-accent-300';
 
-const navLinkClasses = ({ isActive }: { isActive: boolean }) =>
-  `rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+const desktopNavLinkClasses = ({ isActive }: { isActive: boolean }) =>
+  `rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600 dark:focus-visible:ring-accent-300 ${
     isActive
-      ? 'bg-accent-600 text-white'
-      : 'text-ink-600 hover:bg-ink-100 dark:text-ink-300 dark:hover:bg-ink-800'
+      ? 'bg-accent-600 text-white dark:bg-accent-500'
+      : 'text-ink-500 hover:bg-ink-100 hover:text-ink-900 dark:text-ink-300 dark:hover:bg-ink-800 dark:hover:text-ink-50'
   }`;
 
 export function Navbar() {
@@ -20,29 +20,42 @@ export function Navbar() {
   const { push, voice } = useDigest();
 
   return (
-    <header className="border-b border-ink-200 bg-ink-50/90 backdrop-blur dark:border-ink-800 dark:bg-ink-950/90">
-      <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-10 border-b border-ink-200/80 bg-ink-50/95 backdrop-blur dark:border-ink-700/80 dark:bg-ink-950/95">
+      <div className="mx-auto flex h-14 max-w-2xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex items-center gap-4">
-          <span className="text-base font-semibold tracking-tight">Digest</span>
-          <nav className="flex items-center gap-1" aria-label="Primary">
-            <NavLink to="/digest/today" className={navLinkClasses}>
+          <NavLink
+            to="/digest/today"
+            className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600 rounded-sm"
+          >
+            <img
+              src="/logo.jpg"
+              alt="Updater logo"
+              className="h-7 w-7 shrink-0 rounded-sm object-cover"
+            />
+            <span className="font-headline text-lg font-semibold tracking-tight text-ink-900 dark:text-ink-50">
+              Updater
+            </span>
+          </NavLink>
+
+          <nav className="hidden items-center gap-1 sm:flex" aria-label="Primary">
+            <NavLink to="/digest/today" className={desktopNavLinkClasses}>
               Today
             </NavLink>
-            <NavLink to="/digest/history" className={navLinkClasses}>
-              History
+            <NavLink to="/digest/history" className={desktopNavLinkClasses}>
+              Archive
             </NavLink>
-            <NavLink to="/settings" className={navLinkClasses}>
+            <NavLink to="/settings" className={desktopNavLinkClasses}>
               Settings
             </NavLink>
           </nav>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className={toggleButtonClasses}
+            className={iconBtnClasses}
           >
             {theme === 'dark' ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
           </button>
@@ -60,7 +73,7 @@ export function Navbar() {
                   ? 'Notifications are blocked in your browser settings'
                   : undefined
             }
-            className={toggleButtonClasses}
+            className={iconBtnClasses}
           >
             {push.enabled ? <BellIcon className="h-4 w-4" /> : <BellOffIcon className="h-4 w-4" />}
           </button>
@@ -72,7 +85,7 @@ export function Navbar() {
             aria-pressed={voice.enabled}
             aria-label={voice.enabled ? 'Turn off voice announcements' : 'Turn on voice announcements'}
             title={!voice.supported ? 'Not supported in this browser' : undefined}
-            className={toggleButtonClasses}
+            className={iconBtnClasses}
           >
             {voice.enabled ? <SpeakerIcon className="h-4 w-4" /> : <SpeakerOffIcon className="h-4 w-4" />}
           </button>
@@ -80,7 +93,7 @@ export function Navbar() {
           {user?.email && (
             <NavLink
               to="/settings"
-              className="hidden max-w-[10rem] truncate text-sm text-ink-500 hover:text-ink-900 dark:text-ink-400 dark:hover:text-ink-100 sm:inline"
+              className="hidden max-w-[9rem] truncate px-2 text-xs font-medium text-ink-500 hover:text-ink-900 dark:text-ink-300 dark:hover:text-ink-50 md:inline"
             >
               {user.name || user.email}
             </NavLink>
@@ -90,7 +103,7 @@ export function Navbar() {
             type="button"
             onClick={logout}
             aria-label="Log out"
-            className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-ink-600 hover:bg-ink-100 dark:text-ink-300 dark:hover:bg-ink-800"
+            className="flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600 dark:text-ink-300 dark:hover:bg-ink-800 dark:hover:text-ink-50"
           >
             <LogoutIcon className="h-4 w-4" />
             <span className="hidden sm:inline">Log out</span>
@@ -98,5 +111,68 @@ export function Navbar() {
         </div>
       </div>
     </header>
+  );
+}
+
+const mobileTabClasses = ({ isActive }: { isActive: boolean }) =>
+  `flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-600 ${
+    isActive
+      ? 'text-accent-600 dark:text-accent-300'
+      : 'text-ink-500 hover:text-ink-900 dark:text-ink-300 dark:hover:text-ink-50'
+  }`;
+
+export function BottomNav() {
+  return (
+    <nav
+      aria-label="Mobile primary"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-ink-250 bg-white/95 backdrop-blur sm:hidden dark:border-ink-700 dark:bg-ink-900/95"
+    >
+      <div className="mx-auto grid h-16 max-w-2xl grid-cols-3">
+        <NavLink to="/digest/today" className={mobileTabClasses}>
+          {({ isActive }) => (
+            <>
+              <span
+                className="material-symbols-outlined text-[22px]"
+                style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                aria-hidden="true"
+              >
+                today
+              </span>
+              <span>Today</span>
+            </>
+          )}
+        </NavLink>
+
+        <NavLink to="/digest/history" className={mobileTabClasses}>
+          {({ isActive }) => (
+            <>
+              <span
+                className="material-symbols-outlined text-[22px]"
+                style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                aria-hidden="true"
+              >
+                inventory_2
+              </span>
+              <span>Archive</span>
+            </>
+          )}
+        </NavLink>
+
+        <NavLink to="/settings" className={mobileTabClasses}>
+          {({ isActive }) => (
+            <>
+              <span
+                className="material-symbols-outlined text-[22px]"
+                style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                aria-hidden="true"
+              >
+                tune
+              </span>
+              <span>Settings</span>
+            </>
+          )}
+        </NavLink>
+      </div>
+    </nav>
   );
 }

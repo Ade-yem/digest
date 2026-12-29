@@ -1,42 +1,52 @@
 import type { LiveStatus } from '../contexts/digest-context';
-import { AlertCircleIcon, CheckCircleIcon, ClockIcon, InboxIcon } from './icons';
+import { Badge, type BadgeVariant } from './Badge';
 
-const CONFIG: Record<LiveStatus, { label: string; className: string; Icon: typeof ClockIcon }> = {
+const CONFIG: Record<LiveStatus, { label: string; variant: BadgeVariant; iconName?: string; dot?: boolean }> = {
   idle: {
-    label: 'Waiting for today’s run',
-    className: 'bg-status-empty-bg text-status-empty',
-    Icon: ClockIcon,
+    label: 'Scheduled',
+    variant: 'neutral',
+    iconName: 'schedule',
   },
   processing: {
-    label: 'Processing…',
-    className: 'bg-status-processing-bg text-status-processing',
-    Icon: ClockIcon,
+    label: 'Generating…',
+    variant: 'status',
+    iconName: 'bolt',
   },
   completed: {
-    label: 'Ready',
-    className: 'bg-status-completed-bg text-status-completed',
-    Icon: CheckCircleIcon,
+    label: 'Synced',
+    variant: 'success',
+    dot: true,
   },
   failed: {
     label: 'Failed',
-    className: 'bg-status-failed-bg text-status-failed',
-    Icon: AlertCircleIcon,
+    variant: 'error',
+    iconName: 'error_outline',
   },
   no_emails: {
-    label: 'No emails today',
-    className: 'bg-status-empty-bg text-status-empty',
-    Icon: InboxIcon,
+    label: 'No emails',
+    variant: 'neutral',
+    iconName: 'inbox',
   },
 };
 
 export function StatusBadge({ status }: { status: LiveStatus }) {
-  const { label, className, Icon } = CONFIG[status];
+  const { label, variant, iconName, dot } = CONFIG[status];
   const isProcessing = status === 'processing';
 
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${className}`}>
-      <Icon className={`h-3.5 w-3.5 ${isProcessing ? 'animate-spin' : ''}`} />
-      {label}
+  const icon = dot ? (
+    <span className="h-1.5 w-1.5 rounded-full bg-status-completed" aria-hidden="true" />
+  ) : iconName ? (
+    <span
+      className={`material-symbols-outlined text-[13px] ${isProcessing ? 'animate-pulse' : ''}`}
+      aria-hidden="true"
+    >
+      {iconName}
     </span>
+  ) : null;
+
+  return (
+    <Badge variant={variant} icon={icon}>
+      {label}
+    </Badge>
   );
 }

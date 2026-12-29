@@ -62,17 +62,17 @@ export class GmailService {
     oauth2Client.setCredentials({ refresh_token: decryptedRefreshToken });
     const gmail = google.gmail({ version: 'v1', auth: oauth2Client });
 
-    // 3. Calculate the UNIX timestamp for the absolute start of today (UTC)
-    const startOfTodaySeconds = Math.floor(
-      new Date().setHours(0, 0, 0, 0) / 1000,
+    // 3. Calculate the UNIX timestamp for the rolling 24-hour window
+    const twentyFourHoursAgoSeconds = Math.floor(
+      (Date.now() - 24 * 60 * 60 * 1000) / 1000,
     );
 
     try {
-      // Query Gmail for messages arriving after midnight today
+      // Query Gmail for messages arriving in the last 24 hours
       const listResponse = await withRetry(() =>
         gmail.users.messages.list({
           userId: 'me',
-          q: `after:${startOfTodaySeconds}`,
+          q: `after:${twentyFourHoursAgoSeconds}`,
         }),
       );
 

@@ -8,6 +8,7 @@ import { DigestTodayPage } from './pages/DigestTodayPage';
 import { DigestHistoryPage } from './pages/DigestHistoryPage';
 import { DigestDetailPage } from './pages/DigestDetailPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { OnboardingSchedulePage } from './pages/OnboardingSchedulePage';
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
 
             <Route element={<ProtectedRoute />}>
               <Route element={<AppLayout />}>
+                <Route path="/onboarding" element={<OnboardingSchedulePage />} />
                 <Route path="/digest/today" element={<DigestTodayPage />} />
                 <Route path="/digest/history" element={<DigestHistoryPage />} />
                 <Route path="/digest/history/:id" element={<DigestDetailPage />} />

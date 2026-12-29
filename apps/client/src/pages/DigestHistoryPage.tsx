@@ -20,9 +20,14 @@ export function DigestHistoryPage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-lg font-semibold tracking-tight">Digest history</h1>
-        <p className="text-sm text-ink-500 dark:text-ink-400">Past daily summaries, newest first.</p>
+      <div className="mb-6 border-b border-ink-250 pb-5 dark:border-ink-700">
+        <p className="font-mono text-xs font-medium uppercase tracking-wider text-ink-400">
+          {total} {total === 1 ? 'edition' : 'editions'}
+        </p>
+        <h1 className="mt-1 font-headline text-2xl font-semibold tracking-tight text-ink-900 dark:text-ink-50">
+          Archive
+        </h1>
+        <p className="mt-1 text-sm text-ink-500 dark:text-ink-300">Past daily briefings, newest first.</p>
       </div>
 
       {isLoading && items.length === 0 && <ListSkeleton />}
@@ -41,7 +46,7 @@ export function DigestHistoryPage() {
             ))}
           </ul>
 
-          <div className="mt-6 flex items-center justify-between">
+          <div className="mt-6 flex items-center justify-between border-t border-ink-250 pt-4 dark:border-ink-700">
             <button
               type="button"
               disabled={!canGoPrevious || isLoading}
@@ -51,8 +56,8 @@ export function DigestHistoryPage() {
               <ChevronLeftIcon className="h-4 w-4" />
               Previous
             </button>
-            <span className="text-xs text-ink-400">
-              Page {page} of {pageCount}
+            <span className="font-mono text-xs text-ink-400">
+              Page {page} / {pageCount}
             </span>
             <button
               type="button"

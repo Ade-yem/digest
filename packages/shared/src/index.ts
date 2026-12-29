@@ -1,4 +1,5 @@
-export type { UserDto } from './dto/user.dto.js';
+export { UserUpdateInputSchema } from './dto/user.dto.js';
+export type { UserDto, UserUpdateInput } from './dto/user.dto.js';
 export * from './dto/digest.dto.js';
 export * from './dto/push.dto.js';
 

@@ -81,18 +81,28 @@ export function DigestProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  // Initial + polling fetch of today's digest while authenticated.
-  // useEffect(() => {
-  //   if (authStatus !== 'authenticated') return;
-
-  //   const poll = () => {
-  //     refreshToday();
-  //   };
-
-  //   poll();
-  //   const interval = setInterval(poll, POLL_INTERVAL_MS);
-  //   return () => clearInterval(interval);
-  // }, [authStatus, refreshToday]);
+  // Initial fetch of today's digest when authenticated.
+  useEffect(() => {
+    if (authStatus !== 'authenticated') return;
+    let cancelled = false;
+    digestApi
+      .getToday()
+      .then((digest) => {
+        if (cancelled) return;
+        setToday(digest);
+        setTodayError(null);
+        if (digest) {
+          setLiveStatus(digest.status === 'processing' ? 'processing' : (digest.status as LiveStatus));
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setTodayError(err instanceof Error ? err.message : 'Failed to load today’s digest.');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [authStatus]);
 
   // SSE connection with capped exponential backoff reconnect.
   const retryDelayRef = useRef(1000);

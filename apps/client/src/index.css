@@ -3,50 +3,87 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: "Work Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-headline: "Lora", Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Neutral scale — the app's surfaces and text. Deliberately not slate/zinc defaults tinted purple. */
-  --color-ink-50: #f7f7f6;
-  --color-ink-100: #eeeeec;
-  --color-ink-200: #dcdcd8;
-  --color-ink-300: #bfbfb9;
-  --color-ink-400: #98988f;
-  --color-ink-500: #75756b;
-  --color-ink-600: #57574f;
-  --color-ink-700: #40403a;
-  --color-ink-800: #2a2a26;
-  --color-ink-900: #1a1a17;
-  --color-ink-950: #0f0f0d;
+  /* Neutral scale mapped to Briefing surfaces & inks */
+  --color-ink-50: #f8f9fb;
+  --color-ink-100: #f2f4f6;
+  --color-ink-150: #edeef0;
+  --color-ink-200: #e7e8ea;
+  --color-ink-250: #c4c5d7;
+  --color-ink-300: #c4c5d7;
+  --color-ink-400: #747686;
+  --color-ink-500: #434655;
+  --color-ink-600: #434655;
+  --color-ink-700: #282a2c;
+  --color-ink-800: #1d2022;
+  --color-ink-900: #191c1e;
+  --color-ink-950: #111415;
 
-  /* Accent — deep teal, used sparingly for primary actions and links. */
-  --color-accent-50: #eefbf9;
-  --color-accent-100: #d4f3ee;
-  --color-accent-200: #a9e7de;
-  --color-accent-300: #74d3c6;
-  --color-accent-400: #43b6a8;
-  --color-accent-500: #2b978c;
-  --color-accent-600: #217a71;
-  --color-accent-700: #1e625c;
-  --color-accent-800: #1b4e4a;
-  --color-accent-900: #17403d;
+  /* Primary brand — Briefing cobalt blue (#0037B0 light / #B7C4FF dark) */
+  --color-accent-50: #eef2ff;
+  --color-accent-100: #e0e7ff;
+  --color-accent-200: #c7d2fe;
+  --color-accent-300: #b7c4ff;
+  --color-accent-400: #708fff;
+  --color-accent-500: #1d4ed8;
+  --color-accent-600: #0037b0;
+  --color-accent-700: #002682;
+  --color-accent-800: #1e3a8a;
+  --color-accent-900: #172554;
 
-  /* Status colors — semantic, always paired with icon + text, never color alone. */
-  --color-status-processing: #b4790a;
-  --color-status-processing-bg: #fdf3df;
-  --color-status-completed: #1a7d4f;
-  --color-status-completed-bg: #e3f5eb;
-  --color-status-failed: #b3261e;
-  --color-status-failed-bg: #fbe9e8;
-  --color-status-empty: #6b6b62;
-  --color-status-empty-bg: #f0f0ec;
+  /* Secondary warm amber/copper accent */
+  --color-warm-600: #9b4500;
+  --color-warm-100: #ffdbca;
+
+  /* Semantic status colors */
+  --color-status-processing: #b45309;
+  --color-status-processing-bg: #fef3c7;
+  --color-status-completed: #15803d;
+  --color-status-completed-bg: #dcfce7;
+  --color-status-failed: #ba1a1a;
+  --color-status-failed-bg: #ffdad6;
+  --color-status-empty: #434655;
+  --color-status-empty-bg: #edeef0;
 }
 
 html {
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
-  @apply bg-ink-50 text-ink-900 dark:bg-ink-950 dark:text-ink-100;
+  background-color: #f8f9fb;
+  color: #191c1e;
+}
+
+:root[data-theme="dark"] body {
+  background-color: #111415;
+  color: #e1e2e4;
+}
+
+.font-headline {
+  font-family: var(--font-headline);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
 }
 
 * {
@@ -60,41 +97,49 @@ body {
 .markdown-body {
   font-size: 0.9375rem;
   line-height: 1.65;
-  color: var(--color-ink-800);
+  color: #191c1e;
 }
 
 :root[data-theme="dark"] .markdown-body {
-  color: var(--color-ink-200);
+  color: #e1e2e4;
 }
 
 .markdown-body > * + * {
-  margin-top: 0.85em;
+  margin-top: 0.9em;
 }
 
 .markdown-body h1,
 .markdown-body h2,
 .markdown-body h3 {
+  font-family: var(--font-headline);
   font-weight: 600;
-  color: var(--color-ink-900);
-  margin-top: 1.4em;
+  color: #191c1e;
+  margin-top: 1.5em;
+  letter-spacing: -0.01em;
 }
 
 :root[data-theme="dark"] .markdown-body h1,
 :root[data-theme="dark"] .markdown-body h2,
 :root[data-theme="dark"] .markdown-body h3 {
-  color: var(--color-ink-50);
+  color: #f0f1f3;
 }
 
 .markdown-body h1 {
-  font-size: 1.25em;
+  font-size: 1.375rem;
 }
 
 .markdown-body h2 {
-  font-size: 1.125em;
+  font-size: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #c4c5d7;
+}
+
+:root[data-theme="dark"] .markdown-body h2 {
+  border-top-color: #434655;
 }
 
 .markdown-body h3 {
-  font-size: 1em;
+  font-size: 1.0625rem;
 }
 
 .markdown-body ul,
@@ -111,39 +156,41 @@ body {
 }
 
 .markdown-body li + li {
-  margin-top: 0.35em;
+  margin-top: 0.4em;
 }
 
 .markdown-body a {
-  color: var(--color-accent-600);
+  color: #0037b0;
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 :root[data-theme="dark"] .markdown-body a {
-  color: var(--color-accent-400);
+  color: #b7c4ff;
 }
 
 .markdown-body code {
-  background: var(--color-ink-100);
+  font-family: var(--font-mono);
+  background: #edeef0;
   border-radius: 0.25rem;
   padding: 0.1em 0.35em;
   font-size: 0.85em;
 }
 
 :root[data-theme="dark"] .markdown-body code {
-  background: var(--color-ink-800);
+  background: #282a2c;
 }
 
 .markdown-body blockquote {
-  border-left: 2px solid var(--color-ink-300);
+  border-left: 2px solid #0037b0;
   padding-left: 0.85em;
-  color: var(--color-ink-600);
+  color: #434655;
 }
 
 :root[data-theme="dark"] .markdown-body blockquote {
-  border-color: var(--color-ink-700);
-  color: var(--color-ink-400);
+  border-color: #b7c4ff;
+  color: #c4c5d7;
 }
 
 .markdown-body table {
@@ -154,12 +201,12 @@ body {
 
 .markdown-body th,
 .markdown-body td {
-  border: 1px solid var(--color-ink-200);
-  padding: 0.4em 0.6em;
+  border: 1px solid #c4c5d7;
+  padding: 0.45em 0.65em;
   text-align: left;
 }
 
 :root[data-theme="dark"] .markdown-body th,
 :root[data-theme="dark"] .markdown-body td {
-  border-color: var(--color-ink-800);
+  border-color: #434655;
 }

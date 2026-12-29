@@ -1,8 +1,9 @@
 import type { DigestDto } from '@repo/shared';
-import { Link } from 'react-router-dom';
 import { toDate } from '../lib/api';
 import { stripMarkdown, truncate } from '../lib/text';
 import { StatusBadge } from './StatusBadge';
+import { InteractiveCardLink } from './Card';
+import { Badge } from './Badge';
 
 const dateFormatter = new Intl.DateTimeFormat(undefined, {
   weekday: 'short',
@@ -13,21 +14,28 @@ const dateFormatter = new Intl.DateTimeFormat(undefined, {
 
 export function DigestCard({ digest }: { digest: DigestDto }) {
   const snippet = digest.status === 'completed' ? truncate(stripMarkdown(digest.summaryMarkdown), 160) : null;
+  const linkCount = digest.linksProcessed?.length ?? 0;
 
   return (
     <li>
-      <Link
-        to={`/digest/history/${digest.id}`}
-        className="block rounded-lg border border-ink-200 bg-white p-4 transition-colors hover:border-ink-300 dark:border-ink-800 dark:bg-ink-900 dark:hover:border-ink-700"
-      >
+      <InteractiveCardLink to={`/digest/history/${digest.id}`}>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-sm font-medium text-ink-900 dark:text-ink-100">
+          <span className="font-mono text-xs font-medium text-ink-500 dark:text-ink-300">
             {dateFormatter.format(toDate(digest.digestDate))}
           </span>
-          <StatusBadge status={digest.status} />
+          <div className="flex items-center gap-2">
+            {linkCount > 0 && (
+              <Badge variant="numeric">
+                {linkCount} {linkCount === 1 ? 'link' : 'links'}
+              </Badge>
+            )}
+            <StatusBadge status={digest.status} />
+          </div>
         </div>
-        {snippet && <p className="mt-2 text-sm text-ink-600 dark:text-ink-300">{snippet}</p>}
-      </Link>
+        {snippet && (
+          <p className="mt-2.5 text-sm leading-relaxed text-ink-700 dark:text-ink-200">{snippet}</p>
+        )}
+      </InteractiveCardLink>
     </li>
   );
 }

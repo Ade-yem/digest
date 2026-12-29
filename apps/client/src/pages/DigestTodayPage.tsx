@@ -2,6 +2,8 @@ import { useDigest } from '../hooks/useDigest';
 import { toDate } from '../lib/api';
 import { StatusBadge } from '../components/StatusBadge';
 import { DigestSummary } from '../components/DigestSummary';
+import { LinksList } from '../components/LinksList';
+import { Button } from '../components/Button';
 import { DigestSkeleton, EmptyState, ErrorState } from '../components/StateViews';
 import { ClockIcon, RefreshIcon } from '../components/icons';
 
@@ -19,23 +21,26 @@ export function DigestTodayPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-start justify-between gap-4">
+      <div className="mb-6 flex items-start justify-between gap-4 border-b border-ink-250 pb-5 dark:border-ink-700">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight">Today’s digest</h1>
-          <p className="text-sm text-ink-500 dark:text-ink-400">{dateFormatter.format(headerDate)}</p>
+          <p className="font-mono text-xs font-medium uppercase tracking-wider text-ink-400">
+            {dateFormatter.format(headerDate)}
+          </p>
+          <h1 className="mt-1 font-headline text-2xl font-semibold tracking-tight text-ink-900 dark:text-ink-50">
+            Today’s digest
+          </h1>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 pt-1" aria-live="polite">
           <StatusBadge status={liveStatus} />
-          <button
-            type="button"
+          <Button
+            variant="icon"
             onClick={() => triggerRefresh().catch(() => {})}
             disabled={isBusy}
             aria-label={isBusy ? 'Digest generation in progress' : 'Generate digest now'}
             title={isBusy ? 'Generating…' : 'Generate digest now'}
-            className="rounded-md p-1.5 text-ink-500 hover:bg-ink-100 hover:text-ink-900 disabled:cursor-not-allowed disabled:opacity-50 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100"
-          >
-            <RefreshIcon className={`h-4 w-4 ${isBusy ? 'animate-spin' : ''}`} />
-          </button>
+            className="h-8 w-8"
+            icon={<RefreshIcon className={`h-4 w-4 ${isBusy ? 'animate-spin' : ''}`} />}
+          />
         </div>
       </div>
 
@@ -46,11 +51,27 @@ export function DigestTodayPage() {
       {today === null && !todayError && (
         <EmptyState
           icon={<ClockIcon className="h-5 w-5" />}
-          title={liveStatus === 'processing' ? 'Generating today’s digest…' : 'No digest yet'}
+          title={liveStatus === 'processing' ? 'Generating today’s digest…' : 'No digest generated yet'}
           description={
             liveStatus === 'processing'
               ? 'Reading your emails and following any links — this usually takes under a minute.'
-              : 'Your digest is generated automatically once a day. Check back after your scheduled time.'
+              : 'Your scheduled delivery runs at your chosen UTC hour, or you can compile today’s inbox now.'
+          }
+          action={
+            liveStatus !== 'processing' ? (
+              <Button
+                variant="primary"
+                onClick={() => triggerRefresh().catch(() => {})}
+                disabled={isBusy}
+                icon={
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    auto_awesome
+                  </span>
+                }
+              >
+                Generate now
+              </Button>
+            ) : undefined
           }
         />
       )}
@@ -72,9 +93,10 @@ export function DigestTodayPage() {
       )}
 
       {today && today.status === 'completed' && (
-        <div className="space-y-8">
+        <article className="space-y-8">
           <DigestSummary markdown={today.summaryMarkdown} />
-        </div>
+          <LinksList links={today.linksProcessed ?? []} />
+        </article>
       )}
     </div>
   );

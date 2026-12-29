@@ -4,6 +4,7 @@ import {
   Headers,
   UnauthorizedException,
 } from '@nestjs/common';
+import { timingSafeEqual } from 'node:crypto';
 import { DigestOrchestratorService } from '../digest/digest-orchestrator.service';
 import { ENV } from '../../config/env';
 
@@ -12,16 +13,22 @@ export class CronController {
   constructor(private readonly orchestrator: DigestOrchestratorService) {}
 
   @Post('update')
-  async triggerHourlyUpdate(@Headers('x-cron-secret') cronSecret: string) {
-    // Basic guard verification to ensure only your authorized external task manager triggers this
-    console.log("Incoming => ", cronSecret);
-    console.log("Comp: ", ENV.CRON_SECRET_KEY);
-    if (cronSecret !== ENV.CRON_SECRET_KEY) {
+  triggerHourlyUpdate(@Headers('x-cron-secret') cronSecret?: string) {
+    const expected = ENV.CRON_SECRET_KEY;
+    if (!expected || !cronSecret) {
       throw new UnauthorizedException('Invalid cron security credentials.');
     }
 
-    // Fire-and-forget or await depending on your server configuration timeout limits
-    this.orchestrator.processCurrentHourWindow();
+    const incomingBuf = Buffer.from(cronSecret);
+    const expectedBuf = Buffer.from(expected);
+    if (
+      incomingBuf.length !== expectedBuf.length ||
+      !timingSafeEqual(incomingBuf, expectedBuf)
+    ) {
+      throw new UnauthorizedException('Invalid cron security credentials.');
+    }
+
+    void this.orchestrator.processCurrentHourWindow();
 
     return { status: 'processing_initiated' };
   }

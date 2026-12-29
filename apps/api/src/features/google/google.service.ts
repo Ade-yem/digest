@@ -16,6 +16,19 @@ export class GoogleAuthRepository {
     rawRefreshToken: string,
     scopes: string[],
   ) {
+    if (!rawRefreshToken) {
+      const existing = await this.prisma.googleAuth.findUnique({
+        where: { userId },
+      });
+      if (existing) {
+        return this.prisma.googleAuth.update({
+          where: { userId },
+          data: { scopes },
+        });
+      }
+      throw new Error('Google did not return a refresh token.');
+    }
+
     // Encrypt before hitting the database
     const secureToken = encryptToken(rawRefreshToken);
 

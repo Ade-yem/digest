@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import type { DigestDto } from '@repo/shared';
 import { ApiError, digestApi, toDate } from '../lib/api';
 import { DigestSummary } from '../components/DigestSummary';
+import { LinksList } from '../components/LinksList';
 import { StatusBadge } from '../components/StatusBadge';
 import { DigestSkeleton, EmptyState, ErrorState } from '../components/StateViews';
 import { ChevronLeftIcon } from '../components/icons';
@@ -45,10 +46,10 @@ export function DigestDetailPage() {
     <div>
       <Link
         to="/digest/history"
-        className="mb-6 inline-flex items-center gap-1 text-sm font-medium text-ink-600 hover:text-ink-900 dark:text-ink-300 dark:hover:text-ink-100"
+        className="mb-6 inline-flex items-center gap-1 text-sm font-medium text-accent-600 hover:underline dark:text-accent-300"
       >
         <ChevronLeftIcon className="h-4 w-4" />
-        Back to history
+        Back to archive
       </Link>
 
       {digest === undefined && !error && <DigestSkeleton />}
@@ -56,20 +57,27 @@ export function DigestDetailPage() {
       {error && <ErrorState message={error} />}
 
       {digest && (
-        <div className="space-y-8">
-          <div className="flex items-center justify-between gap-4">
-            <h1 className="text-lg font-semibold tracking-tight">{dateFormatter.format(toDate(digest.digestDate))}</h1>
+        <article className="space-y-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-250 pb-5 dark:border-ink-700">
+            <h1 className="font-headline text-2xl font-semibold tracking-tight text-ink-900 dark:text-ink-50">
+              {dateFormatter.format(toDate(digest.digestDate))}
+            </h1>
             <StatusBadge status={digest.status} />
           </div>
 
-          {digest.status === 'completed' && <DigestSummary markdown={digest.summaryMarkdown} />}
+          {digest.status === 'completed' && (
+            <>
+              <DigestSummary markdown={digest.summaryMarkdown} />
+              <LinksList links={digest.linksProcessed ?? []} />
+            </>
+          )}
 
           {digest.status === 'failed' && (
             <ErrorState message="Digest generation failed for this day." />
           )}
 
           {digest.status === 'no_emails' && <EmptyState title="No emails that day" />}
-        </div>
+        </article>
       )}
     </div>
   );

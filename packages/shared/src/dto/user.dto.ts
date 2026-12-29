@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 export interface UserDto {
   id?: string;
   name?: string;
@@ -9,3 +11,11 @@ export interface UserDto {
   createdAt?: Date;
   updatedAt?: Date;
 }
+
+export const UserUpdateInputSchema = z.object({
+  name: z.string().trim().min(1).max(120).optional(),
+  isActive: z.boolean().optional(),
+  digestTime: z.number().int().min(0).max(23).optional(),
+});
+
+export type UserUpdateInput = z.infer<typeof UserUpdateInputSchema>;

@@ -1,75 +1,76 @@
 import type { ReactNode } from 'react';
-import { AlertCircleIcon, InboxIcon } from './icons';
+import { AlertCircleIcon } from './icons';
+import { Card } from './Card';
+import { Button } from './Button';
 
 export function DigestSkeleton() {
   return (
-    <div className="space-y-4" aria-busy="true" aria-label="Loading digest">
-      <div className="h-4 w-1/3 animate-pulse rounded bg-ink-200 dark:bg-ink-800" />
-      <div className="space-y-2">
-        <div className="h-3 w-full animate-pulse rounded bg-ink-200 dark:bg-ink-800" />
-        <div className="h-3 w-11/12 animate-pulse rounded bg-ink-200 dark:bg-ink-800" />
-        <div className="h-3 w-4/5 animate-pulse rounded bg-ink-200 dark:bg-ink-800" />
+    <div className="animate-pulse space-y-5" aria-busy="true" aria-label="Loading digest">
+      <div className="h-6 w-48 rounded bg-ink-200 dark:bg-ink-800" />
+      <div className="space-y-2.5">
+        <div className="h-4 w-full rounded bg-ink-200 dark:bg-ink-800" />
+        <div className="h-4 w-5/6 rounded bg-ink-200 dark:bg-ink-800" />
+        <div className="h-4 w-4/6 rounded bg-ink-200 dark:bg-ink-800" />
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="h-20 animate-pulse rounded-lg bg-ink-200 dark:bg-ink-800" />
-        <div className="h-20 animate-pulse rounded-lg bg-ink-200 dark:bg-ink-800" />
-      </div>
+      <div className="h-28 w-full rounded bg-ink-200 dark:bg-ink-800" />
     </div>
   );
 }
 
-export function ListSkeleton({ rows = 4 }: { rows?: number }) {
+export function ListSkeleton() {
   return (
-    <div className="space-y-3" aria-busy="true" aria-label="Loading">
-      {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="h-16 animate-pulse rounded-lg bg-ink-200 dark:bg-ink-800" />
+    <div className="animate-pulse space-y-3" aria-busy="true" aria-label="Loading digest history">
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="h-24 rounded border border-ink-250 bg-white dark:border-ink-700 dark:bg-ink-900" />
       ))}
     </div>
   );
 }
 
 export function EmptyState({
+  icon,
   title,
   description,
-  icon,
+  action,
 }: {
+  icon?: ReactNode;
   title: string;
   description?: string;
-  icon?: ReactNode;
+  action?: ReactNode;
 }) {
   return (
-    <div role="status" className="rounded-lg border border-dashed border-ink-300 py-12 text-center dark:border-ink-700">
-      <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-ink-100 text-ink-400 dark:bg-ink-800">
-        {icon ?? <InboxIcon className="h-5 w-5" />}
+    <Card variant="action" className="flex flex-col items-start gap-3">
+      {icon && (
+        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-white text-accent-600 border border-ink-250 dark:border-ink-700 dark:bg-ink-950 dark:text-accent-300">
+          {icon}
+        </div>
+      )}
+      <div className="space-y-1">
+        <h2 className="font-headline text-lg font-semibold text-ink-900 dark:text-ink-50">{title}</h2>
+        {description && (
+          <p className="text-sm leading-relaxed text-ink-500 dark:text-ink-300">{description}</p>
+        )}
       </div>
-      <h3 className="text-sm font-medium text-ink-800 dark:text-ink-200">{title}</h3>
-      {description && <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">{description}</p>}
-    </div>
+      {action && <div className="pt-1">{action}</div>}
+    </Card>
   );
 }
 
-export function ErrorState({
-  message,
-  onRetry,
-}: {
-  message: string;
-  onRetry?: () => void;
-}) {
+export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="rounded-lg border border-status-failed/20 bg-status-failed-bg px-4 py-6 text-center">
-      <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/60 text-status-failed">
-        <AlertCircleIcon className="h-5 w-5" />
+    <Card
+      variant="outlined"
+      className="flex items-start gap-3 border-status-failed/40 bg-status-failed-bg dark:bg-status-failed-bg/15"
+    >
+      <AlertCircleIcon className="mt-0.5 h-5 w-5 shrink-0 text-status-failed" />
+      <div className="flex-1 space-y-3">
+        <p className="text-sm font-medium text-status-failed">{message}</p>
+        {onRetry && (
+          <Button variant="secondary" onClick={onRetry} className="py-1.5 text-xs">
+            Try again
+          </Button>
+        )}
       </div>
-      <p className="text-sm font-medium text-status-failed">{message}</p>
-      {onRetry && (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-3 rounded-md bg-white px-3 py-1.5 text-sm font-medium text-status-failed shadow-sm hover:bg-white/80"
-        >
-          Try again
-        </button>
-      )}
-    </div>
+    </Card>
   );
 }

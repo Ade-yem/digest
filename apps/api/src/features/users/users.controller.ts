@@ -5,11 +5,12 @@ import {
   Body,
   UseGuards,
   Req,
+  BadRequestException,
 } from '@nestjs/common';
 import { UserService } from './users.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../../common/types/authenticated-request';
-import { ApiResponse, UserDto } from '@repo/shared';
+import { ApiResponse, UserDto, UserUpdateInputSchema } from '@repo/shared';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -50,9 +51,17 @@ export class UsersController {
   @Patch('me')
   async updateMe(
     @Req() req: AuthenticatedRequest,
-    @Body() updateData: Partial<UserDto>,
+    @Body() body: Record<string, unknown>,
   ): Promise<ApiResponse<UserDto>> {
-    const updated = await this.userService.updateUser(req.user.id, updateData as any);
+    const parsed = UserUpdateInputSchema.safeParse(body);
+    if (!parsed.success) {
+      const issues = parsed.error.issues
+        .map((i) => `${i.path.join('.')}: ${i.message}`)
+        .join('; ');
+      throw new BadRequestException(`Invalid profile update: ${issues}`);
+    }
+
+    const updated = await this.userService.updateUser(req.user.id, parsed.data);
     
     const userDto: UserDto = {
       id: updated.id,

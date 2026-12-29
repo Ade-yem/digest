@@ -103,8 +103,18 @@ export class AuthController {
     if (!code) {
       throw new BadRequestException('Authorization code is missing');
     }
-    const result = await this.authService.handleGoogleCallback(code);
     const frontendUrl = `${ENV.FRONTEND_URL}/login`;
-    return res.redirect(`${frontendUrl}?token=${result.token}`);
+    try {
+      const result = await this.authService.handleGoogleCallback(code);
+      return res.redirect(`${frontendUrl}?token=${result.token}`);
+    } catch (err) {
+      if (
+        err instanceof BadRequestException &&
+        err.message === 'missing_gmail_scope'
+      ) {
+        return res.redirect(`${frontendUrl}?error=missing_gmail_scope`);
+      }
+      throw err;
+    }
   }
 }
