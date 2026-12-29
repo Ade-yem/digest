@@ -4,12 +4,20 @@ import { UsersModule } from '../users/users.module';
 import { AgentModule } from '../agent/agent.module';
 import { SseModule } from '../sse/sse.module';
 import { PushModule } from '../push/push.module';
+import { NewsModule } from '../news/news.module';
 import { DigestService } from './digest.service';
 import { DigestOrchestratorService } from './digest-orchestrator.service';
 import { DigestController } from './digest.controller';
 
 @Module({
-  imports: [GoogleModule, UsersModule, AgentModule, SseModule, PushModule],
+  imports: [
+    GoogleModule,
+    UsersModule,
+    AgentModule,
+    SseModule,
+    PushModule,
+    NewsModule,
+  ],
   providers: [DigestService, DigestOrchestratorService],
   controllers: [DigestController],
   exports: [DigestOrchestratorService, DigestService],

@@ -36,6 +36,8 @@ export class UsersController {
       image: user.image,
       isActive: user.isActive,
       digestTime: user.digestTime,
+      newsSources: user.newsSources ?? [],
+      interestKeywords: user.interestKeywords ?? [],
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };
@@ -70,6 +72,8 @@ export class UsersController {
       image: updated.image,
       isActive: updated.isActive,
       digestTime: updated.digestTime,
+      newsSources: updated.newsSources ?? [],
+      interestKeywords: updated.interestKeywords ?? [],
       createdAt: updated.createdAt,
       updatedAt: updated.updatedAt,
     };

@@ -7,7 +7,8 @@ import { SseModule } from './features/sse/sse.module';
 import { DigestModule } from './features/digest/digest.module';
 import { CronModule } from './features/cron/cron.module';
 import { PushModule } from './features/push/push.module';
-import {ConfigModule} from '@nestjs/config'
+import { NewsModule } from './features/news/news.module';
+import { ConfigModule } from '@nestjs/config';
 import { HealthModule } from './features/health/health.module';
 
 // Modules
@@ -21,8 +22,9 @@ import { HealthModule } from './features/health/health.module';
     DigestModule,
     CronModule,
     PushModule,
+    NewsModule,
     HealthModule,
-    ConfigModule.forRoot({ isGlobal: true }), PrismaModule
+    ConfigModule.forRoot({ isGlobal: true }),
   ],
   controllers: [],
   providers: [],

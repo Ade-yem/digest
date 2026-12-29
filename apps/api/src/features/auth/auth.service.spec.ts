@@ -1,6 +1,7 @@
-import { UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { GoogleAuthRepository } from '../google/google.service';
+import { google } from 'googleapis';
 
 describe('AuthService & GoogleAuthRepository', () => {
   it('throws UnauthorizedException when password login is attempted for OAuth-only user (passwordHash null)', async () => {
@@ -51,5 +52,34 @@ describe('AuthService & GoogleAuthRepository', () => {
         }),
       );
     }
+  });
+
+  it('rejects Google callback with missing_gmail_scope when gmail.readonly is absent', async () => {
+    const getToken = jest.fn().mockResolvedValue({
+      tokens: {
+        access_token: 'access-1',
+        scope: 'https://www.googleapis.com/auth/userinfo.email',
+      },
+    });
+    const oauthSpy = jest
+      .spyOn(google.auth, 'OAuth2')
+      .mockImplementation(() => ({ getToken }) as never);
+
+    const googleAuth = {
+      scopes: ['https://www.googleapis.com/auth/gmail.readonly'],
+      saveGoogleCredentials: jest.fn(),
+    };
+    const authService = new AuthService(
+      { sign: jest.fn() } as never,
+      { upsertUser: jest.fn() } as never,
+      googleAuth as never,
+    );
+
+    await expect(authService.handleGoogleCallback('auth-code')).rejects.toThrow(
+      new BadRequestException('missing_gmail_scope'),
+    );
+    expect(googleAuth.saveGoogleCredentials).not.toHaveBeenCalled();
+
+    oauthSpy.mockRestore();
   });
 });

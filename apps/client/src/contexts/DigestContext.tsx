@@ -104,6 +104,15 @@ export function DigestProvider({ children }: { children: ReactNode }) {
     };
   }, [authStatus]);
 
+  // Keep latest voice.speak in a ref so toggling voice never tears down and
+  // reconnects the active EventSource SSE stream.
+  const voiceSpeakRef = useRef(voice.speak);
+  useEffect(() => {
+    voiceSpeakRef.current = voice.speak;
+  }, [voice.speak]);
+
+  const lastSpokenDigestKeyRef = useRef<string | null>(null);
+
   // SSE connection with capped exponential backoff reconnect.
   const retryDelayRef = useRef(1000);
   useEffect(() => {
@@ -125,16 +134,24 @@ export function DigestProvider({ children }: { children: ReactNode }) {
           setLiveStatus('no_emails');
           setIsRefreshing(false);
           break;
-        case 'digest.completed':
+        case 'digest.completed': {
           setLiveStatus('completed');
           setIsRefreshing(false);
-          refreshToday();
-          voice.speak('Your digest is ready.');
+          void refreshToday();
+          const spokenKey = event.digest?.updatedAt
+            ? `${event.digest.id}:${String(event.digest.updatedAt)}`
+            : event.timestamp;
+          if (lastSpokenDigestKeyRef.current !== spokenKey) {
+            lastSpokenDigestKeyRef.current = spokenKey;
+            voiceSpeakRef.current('Your digest is ready.');
+          }
           break;
+        }
         case 'digest.failed':
           setLiveStatus('failed');
           setIsRefreshing(false);
           setLiveError(event.error ?? 'Digest generation failed.');
+          voiceSpeakRef.current('Digest generation failed.');
           break;
       }
     };
@@ -151,8 +168,13 @@ export function DigestProvider({ children }: { children: ReactNode }) {
           retryTimer = setTimeout(connect, retryDelayRef.current);
           retryDelayRef.current = Math.min(retryDelayRef.current * 2, 30_000);
         },
+        () => {
+          if (!cancelled) {
+            retryDelayRef.current = 1000;
+            setSseConnected(true);
+          }
+        },
       );
-      setSseConnected(true);
     };
 
     connect();
@@ -161,13 +183,9 @@ export function DigestProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       if (retryTimer) clearTimeout(retryTimer);
       disconnect?.();
+      setSseConnected(false);
     };
-    // Depend on `voice.speak` (stable via useCallback) rather than `voice`
-    // itself, which is a new object every render and would reconnect the
-    // SSE stream constantly. Reconnecting only when the user toggles voice
-    // on/off (changing `speak`'s identity) is an acceptable, rare cost.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authStatus, token, refreshToday, voice.speak]);
+  }, [authStatus, token, refreshToday]);
 
   const value = useMemo(
     () => ({

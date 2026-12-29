@@ -141,4 +141,63 @@ ${emailsBlock}`,
       return summary;
     });
   }
+
+  async summarizeNewsItems(
+    items: Array<{
+      sourceName: string;
+      title: string;
+      url: string;
+      summary: string;
+    }>,
+  ): Promise<string> {
+    if (items.length === 0) return '';
+
+    return withRetry(async () => {
+      const grouped = new Map<string, typeof items>();
+      for (const item of items) {
+        const list = grouped.get(item.sourceName) ?? [];
+        list.push(item);
+        grouped.set(item.sourceName, list);
+      }
+
+      const newsBlock = Array.from(grouped.entries())
+        .map(([source, list]) => {
+          const entries = list
+            .map(
+              (item) =>
+                `- Headline: ${item.title}\n  URL: ${item.url}\n  Summary (reuse verbatim): ${item.summary}`,
+            )
+            .join('\n');
+          return `SOURCE: ${source}\n${entries}`;
+        })
+        .join('\n\n===\n\n');
+
+      const response = await openai.chat.completions.create({
+        model: ENV.DEEPSEEK_MODEL,
+        messages: [
+          {
+            role: 'user',
+            content: `Format these news items into clean Markdown grouped by SOURCE.
+
+RULES:
+1. For each source, output a heading: ### <Source Name>
+2. Under each heading, render each item with a bold headline line (**<Headline>**), followed by the pre-written summary text verbatim, ending with: [Read more](<url>)
+3. Do NOT add an intro, outro, or merge stories across sources.
+4. Separate sources with a blank line.
+
+Items:
+
+${newsBlock}`,
+          },
+        ],
+        temperature: 0.3,
+      });
+
+      const content = response.choices[0]?.message?.content;
+      if (!content) {
+        throw new Error('No news summary content from LLM');
+      }
+      return content;
+    });
+  }
 }

@@ -18,6 +18,7 @@ export interface VoiceAnnouncementsState {
   toggle: () => void;
   supported: boolean;
   speak: (text: string) => void;
+  testVoice: () => void;
 }
 
 export interface NotificationsState {

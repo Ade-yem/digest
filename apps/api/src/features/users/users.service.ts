@@ -96,6 +96,8 @@ export class UserService {
         name: data.name,
         isActive: data.isActive,
         digestTime: data.digestTime,
+        newsSources: data.newsSources,
+        interestKeywords: data.interestKeywords,
       },
     });
   }

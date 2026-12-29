@@ -28,10 +28,12 @@ model User {
   name       String?
   image      String?
   passwordHash  String?
-  isActive   Boolean     @default(true) @map("is_active")
-  digestTime Int         @default(6) @map("digest_time")
-  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt  DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+  isActive         Boolean     @default(true) @map("is_active")
+  digestTime       Int         @default(6) @map("digest_time")
+  newsSources      String[]    @default([]) @map("news_sources")
+  interestKeywords String[]    @default([]) @map("interest_keywords")
+  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime    @updatedAt @map("updated_at") @db.Timestamptz
   
   // Relations
   googleAuth        GoogleAuth?
