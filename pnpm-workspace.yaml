@@ -3,7 +3,10 @@ packages:
   - 'apps/*'
 workspaceProtocol: 'strict'
 allowBuilds:
+  '@parcel/watcher': false
   '@prisma/engines': true
   '@scarf/scarf': false
+  dotenv: false
   prisma: true
+  skills: false
   unrs-resolver: true
