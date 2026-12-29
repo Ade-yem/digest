@@ -51,7 +51,7 @@ export function LoginPage() {
         <div className="mx-auto flex h-14 max-w-2xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-2 text-ink-900 dark:text-ink-50">
             <img
-              src="/logo.jpg"
+              src="/logo.png"
               alt="Updater logo"
               className="h-7 w-7 shrink-0 rounded-sm object-cover"
             />

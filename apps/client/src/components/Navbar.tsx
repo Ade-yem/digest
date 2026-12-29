@@ -8,10 +8,9 @@ const iconBtnClasses =
   'flex h-9 w-9 items-center justify-center rounded-md text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600 dark:text-ink-300 dark:hover:bg-ink-800 dark:hover:text-ink-50 dark:focus-visible:ring-accent-300';
 
 const desktopNavLinkClasses = ({ isActive }: { isActive: boolean }) =>
-  `rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600 dark:focus-visible:ring-accent-300 ${
-    isActive
-      ? 'bg-accent-600 text-white dark:bg-accent-500'
-      : 'text-ink-500 hover:bg-ink-100 hover:text-ink-900 dark:text-ink-300 dark:hover:bg-ink-800 dark:hover:text-ink-50'
+  `rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600 dark:focus-visible:ring-accent-300 ${isActive
+    ? 'bg-accent-600 text-white dark:bg-accent-500'
+    : 'text-ink-500 hover:bg-ink-100 hover:text-ink-900 dark:text-ink-300 dark:hover:bg-ink-800 dark:hover:text-ink-50'
   }`;
 
 export function Navbar() {
@@ -28,7 +27,7 @@ export function Navbar() {
             className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600 rounded-sm"
           >
             <img
-              src="/logo.jpg"
+              src="/logo.png"
               alt="Updater logo"
               className="h-7 w-7 shrink-0 rounded-sm object-cover"
             />
@@ -115,10 +114,9 @@ export function Navbar() {
 }
 
 const mobileTabClasses = ({ isActive }: { isActive: boolean }) =>
-  `flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-600 ${
-    isActive
-      ? 'text-accent-600 dark:text-accent-300'
-      : 'text-ink-500 hover:text-ink-900 dark:text-ink-300 dark:hover:text-ink-50'
+  `flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-600 ${isActive
+    ? 'text-accent-600 dark:text-accent-300'
+    : 'text-ink-500 hover:text-ink-900 dark:text-ink-300 dark:hover:text-ink-50'
   }`;
 
 export function BottomNav() {
