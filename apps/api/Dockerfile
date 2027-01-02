@@ -12,6 +12,7 @@ COPY apps/api/package.json apps/api/package.json
 
 RUN pnpm install --frozen-lockfile --filter @repo/api...
 
+COPY tsconfig.json ./
 COPY packages/shared packages/shared
 COPY apps/api apps/api
 
