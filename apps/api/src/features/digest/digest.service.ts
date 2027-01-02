@@ -96,6 +96,36 @@ export class DigestService {
     return this.toDto(digest);
   }
 
+  async setCardPinned(
+    userId: string,
+    digestId: string,
+    url: string,
+    pinned: boolean,
+  ): Promise<DigestDto | null> {
+    const digest = await this.prisma.digest.findFirst({
+      where: { id: digestId, userId },
+    });
+    if (!digest) return null;
+
+    const existingLinks = Array.isArray(digest.linksProcessed)
+      ? (digest.linksProcessed as unknown as LinkSummary[])
+      : [];
+
+    const updatedLinks = existingLinks.map((item) =>
+      item.url === url ? { ...item, pinned } : item,
+    );
+
+    const updated = await this.prisma.digest.update({
+      where: { id: digestId },
+      data: {
+        linksProcessed: updatedLinks as unknown as object,
+        updatedAt: new Date(),
+      },
+    });
+
+    return this.toDto(updated);
+  }
+
   private toDto(digest: any): DigestDto {
     return {
       id: digest.id,

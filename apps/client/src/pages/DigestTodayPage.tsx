@@ -1,8 +1,8 @@
+import { useState } from 'react';
 import { useDigest } from '../hooks/useDigest';
 import { toDate } from '../lib/api';
 import { StatusBadge } from '../components/StatusBadge';
-import { DigestSummary } from '../components/DigestSummary';
-import { LinksList } from '../components/LinksList';
+import { SwipeableDigestDeck } from '../components/SwipeableDigestDeck';
 import { Button } from '../components/Button';
 import { DigestSkeleton, EmptyState, ErrorState } from '../components/StateViews';
 import { ClockIcon, RefreshIcon } from '../components/icons';
@@ -14,7 +14,8 @@ const dateFormatter = new Intl.DateTimeFormat(undefined, {
 });
 
 export function DigestTodayPage() {
-  const { today, todayError, refreshToday, triggerRefresh, isRefreshing, liveStatus } = useDigest();
+  const { today, todayError, refreshToday, triggerRefresh, setCardPinned, isRefreshing, liveStatus } = useDigest();
+  const [pinError, setPinError] = useState<string | null>(null);
 
   const headerDate = today ? toDate(today.digestDate) : new Date();
   const isBusy = isRefreshing || liveStatus === 'processing';
@@ -93,9 +94,21 @@ export function DigestTodayPage() {
       )}
 
       {today && today.status === 'completed' && (
-        <article className="space-y-8">
-          <DigestSummary markdown={today.summaryMarkdown} />
-          <LinksList links={today.linksProcessed ?? []} />
+        <article className="space-y-6">
+          {pinError && (
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+              {pinError}
+            </p>
+          )}
+          <SwipeableDigestDeck
+            links={today.linksProcessed ?? []}
+            onTogglePin={(url, pinned) => {
+              setPinError(null);
+              setCardPinned(today.id, url, pinned).catch(() =>
+                setPinError('Could not save your pin. Please try again.'),
+              );
+            }}
+          />
         </article>
       )}
     </div>

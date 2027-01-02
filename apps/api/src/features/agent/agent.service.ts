@@ -18,6 +18,23 @@ export interface EmailWithLinkSummaries {
   linkSummaries: LinkSummary[];
 }
 
+const DIGEST_CARD_MAX_WORDS = 100;
+
+/** Caps a card summary, preferring to stop at the end of a sentence. */
+function limitWords(text: string, maxWords = DIGEST_CARD_MAX_WORDS): string {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length <= maxWords) return text.trim();
+
+  const kept = words.slice(0, maxWords);
+  let end = kept.length;
+  while (end > 0 && !/[.!?]["'”’)]?$/.test(kept[end - 1])) end--;
+
+  // A very early sentence end would throw away most of the summary.
+  return end >= maxWords / 2
+    ? kept.slice(0, end).join(' ')
+    : `${kept.join(' ')}…`;
+}
+
 @Injectable()
 export class AgentService {
   private readonly logger = new Logger(AgentService.name);
@@ -38,7 +55,7 @@ export class AgentService {
 The article was linked from an email under the headline/anchor text: "${anchorText || '(no anchor text available)'}"
 URL: ${url}
 
-Write a summary of AT LEAST 100 words (aim for 100-180 words) covering: what the article is actually about, the main facts/claims/findings, and why it might matter to the reader. Write in flowing prose (not bullet points). Do not repeatedly say "the article" or "this webpage" — write as if briefing someone on the news itself.
+Write a summary of no more than ${DIGEST_CARD_MAX_WORDS} words (aim for 60-90 words), ending on a complete sentence, covering: what the article is actually about, the main facts/claims/findings, and why it might matter to the reader. Write in flowing prose (not bullet points). Do not repeatedly say "the article" or "this webpage" — write as if briefing someone on the news itself.
 
 Use the anchor text above as a strong hint for the article's real subject if the scraped content below is noisy, paywalled, or mostly navigation/boilerplate (this happens often — in that case prioritize the anchor text's implied topic over garbled scrape content).
 
@@ -46,7 +63,7 @@ Return ONLY a JSON object with exactly these fields:
 {
   "anchorText": "<cleaned-up version of the anchor text, or your best short title if it's missing/generic>",
   "title": "<the article's actual title if you can determine one from the content>",
-  "summary": "<your >=100 word prose summary>"
+  "summary": "<your prose summary, at most ${DIGEST_CARD_MAX_WORDS} words>"
 }
 
 Scraped page content:
@@ -79,15 +96,11 @@ ${page.text}`,
         throw new Error(`Invalid link summary format: ${result.error}`);
       }
 
-      const wordCount =
-        result.data.summary?.trim().split(/\s+/).filter(Boolean).length ?? 0;
-      if (wordCount < 100) {
-        this.logger.warn(
-          `Link summary for ${url} is under 100 words (${wordCount})`,
-        );
-      }
-
-      return result.data;
+      const { summary } = result.data;
+      return {
+        ...result.data,
+        summary: summary && limitWords(summary),
+      };
     });
   }
 

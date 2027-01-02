@@ -59,6 +59,29 @@ export function DigestProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Optimistic: flip the card at once, and flip it back if saving fails.
+  const setCardPinned = useCallback(async (digestId: string, url: string, pinned: boolean) => {
+    const apply = (value: boolean) =>
+      setToday((current) =>
+        current?.id === digestId
+          ? {
+              ...current,
+              linksProcessed: current.linksProcessed?.map((link) =>
+                link.url === url ? { ...link, pinned: value } : link,
+              ),
+            }
+          : current,
+      );
+
+    apply(pinned);
+    try {
+      await digestApi.pinCard(digestId, url, pinned);
+    } catch (err) {
+      apply(!pinned);
+      throw err;
+    }
+  }, []);
+
   const fetchHistory = useCallback(async (params: DigestListParams = {}) => {
     setHistory((prev) => {
       const skip = params.skip ?? prev.skip;
@@ -193,6 +216,7 @@ export function DigestProvider({ children }: { children: ReactNode }) {
       todayError,
       refreshToday,
       triggerRefresh,
+      setCardPinned,
       isRefreshing,
       liveStatus,
       liveError,
@@ -207,6 +231,7 @@ export function DigestProvider({ children }: { children: ReactNode }) {
       todayError,
       refreshToday,
       triggerRefresh,
+      setCardPinned,
       isRefreshing,
       liveStatus,
       liveError,

@@ -33,6 +33,7 @@ export interface DigestContextValue {
   todayError: string | null;
   refreshToday: () => Promise<void>;
   triggerRefresh: () => Promise<void>;
+  setCardPinned: (digestId: string, url: string, pinned: boolean) => Promise<void>;
   isRefreshing: boolean;
   liveStatus: LiveStatus;
   liveError: string | null;

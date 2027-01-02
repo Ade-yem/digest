@@ -83,6 +83,8 @@ export const authApi = {
   login: (email: string, password: string) =>
     request<AuthResult>('/auth/login', { method: 'POST', body: { email, password }, auth: false }),
 
+  refresh: () => request<{ token: string }>('/auth/refresh', { method: 'POST' }),
+
   googleRedirectUrl: () => `${API_BASE}/auth/google`,
 };
 
@@ -113,6 +115,14 @@ export const digestApi = {
 
   getById: async (id: string) => {
     const res = await request<ApiResponse<DigestDto>>(`/digests/${id}`);
+    return res.data;
+  },
+
+  pinCard: async (digestId: string, url: string, pinned: boolean) => {
+    const res = await request<ApiResponse<DigestDto>>(`/digests/${digestId}/cards/pin`, {
+      method: 'PATCH',
+      body: { url, pinned },
+    });
     return res.data;
   },
 

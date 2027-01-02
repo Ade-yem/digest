@@ -7,6 +7,7 @@ import { PushModule } from '../push/push.module';
 import { NewsModule } from '../news/news.module';
 import { DigestService } from './digest.service';
 import { DigestOrchestratorService } from './digest-orchestrator.service';
+import { DigestSchedulerService } from './digest-scheduler.service';
 import { DigestController } from './digest.controller';
 
 @Module({
@@ -18,8 +19,16 @@ import { DigestController } from './digest.controller';
     PushModule,
     NewsModule,
   ],
-  providers: [DigestService, DigestOrchestratorService],
+  providers: [
+    DigestService,
+    DigestOrchestratorService,
+    DigestSchedulerService,
+  ],
   controllers: [DigestController],
-  exports: [DigestOrchestratorService, DigestService],
+  exports: [
+    DigestOrchestratorService,
+    DigestService,
+    DigestSchedulerService,
+  ],
 })
 export class DigestModule {}

@@ -13,7 +13,8 @@ import { GoogleModule } from '../google/google.module';
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.register({
       secret: ENV.JWT_SECRET,
-      signOptions: { expiresIn: '1d' },
+      // Renewed by POST /auth/refresh, so only 30 days of disuse signs a user out.
+      signOptions: { expiresIn: '7d' },
     }),
     UsersModule,
     GoogleModule,

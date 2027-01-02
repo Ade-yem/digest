@@ -1,4 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
 import { DigestService } from './digest.service';
 import { UserService } from '../users/users.service';
 import {
@@ -20,6 +22,7 @@ const MAX_LINKS_PER_DIGEST = 15;
 const SCRAPE_CONCURRENCY = 3;
 const MIN_RSS_DESC_FOR_SKIP_SCRAPE = 400;
 const PROCESSING_TIMEOUT_MINS = 10;
+const DIGEST_NEWS_CACHE_TTL_MS = 4 * 60 * 60 * 1000;
 
 interface EmailLinkAllocation {
   email: ExtractedEmail;
@@ -39,6 +42,7 @@ export class DigestOrchestratorService {
     private sseService: SseService,
     private pushService: PushService,
     private rssService: RssService,
+    @Optional() @Inject(CACHE_MANAGER) private readonly cacheManager?: Cache,
   ) {}
 
   async processCurrentHourWindow(): Promise<void> {
@@ -332,18 +336,33 @@ export class DigestOrchestratorService {
           }
         }
 
-        const linkSummary = await withRetry(() =>
-          this.agentService.summarizeLink(
-            item.url,
-            {
-              url: item.url,
-              title: item.title,
-              text: contentText,
-              truncated: false,
-            },
-            item.title,
-          ),
-        );
+        const cacheKey = `digest:news:${item.url}`;
+        let linkSummary = this.cacheManager
+          ? await this.cacheManager.get<LinkSummary>(cacheKey)
+          : undefined;
+
+        if (!linkSummary) {
+          linkSummary = await withRetry(() =>
+            this.agentService.summarizeLink(
+              item.url,
+              {
+                url: item.url,
+                title: item.title,
+                text: contentText,
+                truncated: false,
+              },
+              item.title,
+            ),
+          );
+
+          if (this.cacheManager) {
+            await this.cacheManager.set(
+              cacheKey,
+              linkSummary,
+              DIGEST_NEWS_CACHE_TTL_MS,
+            );
+          }
+        }
 
         linkSummaries.push(linkSummary);
         summarized.push({

@@ -11,7 +11,17 @@ import { User } from '../../generated/prisma/client';
 export class UserService {
   private readonly logger = new Logger(UserService.name);
 
+  private scheduleListener?: (user: User) => void;
+
   constructor(private prisma: PrismaService) {}
+
+  /**
+   * Registers the callback told about users whose digest schedule may have
+   * changed. The digest module subscribes, so this module need not import it.
+   */
+  onScheduleChange(listener: (user: User) => void): void {
+    this.scheduleListener = listener;
+  }
 
   /**
    * Creates a new user with an email and hashed password.
@@ -34,6 +44,7 @@ export class UserService {
       },
     });
     this.logger.log(`User saved successfully ${user.id}`);
+    this.scheduleListener?.(user);
     return user;
   }
 
@@ -46,9 +57,9 @@ export class UserService {
   async upsertUser(data: UserDto): Promise<User> {
     const user = await this.prisma.user.upsert({
       where: { email: data.email },
+      // isActive is the user's own setting: signing in again must not change it.
       update: {
         name: data.name,
-        isActive: data.isActive,
         image: data.image,
       },
       create: {
@@ -62,6 +73,7 @@ export class UserService {
       },
     });
     this.logger.log(`User saved successfully ${user.id}`);
+    this.scheduleListener?.(user);
     return user;
   }
 
@@ -90,7 +102,7 @@ export class UserService {
   }
 
   async updateUser(id: string, data: Partial<User>): Promise<User> {
-    return this.prisma.user.update({
+    const updated = await this.prisma.user.update({
       where: { id },
       data: {
         name: data.name,
@@ -100,6 +112,10 @@ export class UserService {
         interestKeywords: data.interestKeywords,
       },
     });
+    if (data.digestTime !== undefined || data.isActive !== undefined) {
+      this.scheduleListener?.(updated);
+    }
+    return updated;
   }
 
   async findUsersDueForDigest(hour: number): Promise<User[]> {

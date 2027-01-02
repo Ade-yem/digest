@@ -1,4 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
 import * as cheerio from 'cheerio';
 import {
   GOOGLE_NEWS_SEARCH_BASE_URL,
@@ -58,6 +60,10 @@ function normalizeHeadline(title: string): string {
 export class RssService {
   private readonly logger = new Logger(RssService.name);
   private readonly cache = new Map<string, FeedCacheEntry>();
+
+  constructor(
+    @Optional() @Inject(CACHE_MANAGER) private readonly cacheManager?: Cache,
+  ) {}
 
   async fetchForUser(
     sourceIds: string[],
@@ -148,9 +154,18 @@ export class RssService {
     keyword?: string;
   }): Promise<NewsItem[]> {
     const now = Date.now();
-    const cached = this.cache.get(params.cacheKey);
-    if (cached && now - cached.fetchedAt < CACHE_TTL_MS) {
-      return cached.items.slice(0, params.limit);
+    if (this.cacheManager) {
+      const cachedItems = await this.cacheManager.get<NewsItem[]>(
+        params.cacheKey,
+      );
+      if (cachedItems) {
+        return cachedItems.slice(0, params.limit);
+      }
+    } else {
+      const cached = this.cache.get(params.cacheKey);
+      if (cached && now - cached.fetchedAt < CACHE_TTL_MS) {
+        return cached.items.slice(0, params.limit);
+      }
     }
 
     await assertSafePublicUrl(params.rssUrl);
@@ -180,7 +195,11 @@ export class RssService {
     });
 
     const items = this.parseRssXml(xml, params);
-    this.cache.set(params.cacheKey, { fetchedAt: now, items });
+    if (this.cacheManager) {
+      await this.cacheManager.set(params.cacheKey, items, CACHE_TTL_MS);
+    } else {
+      this.cache.set(params.cacheKey, { fetchedAt: now, items });
+    }
     return items.slice(0, params.limit);
   }
 

@@ -6,9 +6,12 @@ import {
   Query,
   Res,
   BadRequestException,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
 import * as express from 'express';
 import { AuthService } from './auth.service';
+import { JwtAuthGuard } from './jwt-auth.guard';
 import { z } from 'zod';
 import { ENV } from '../../config/env';
 
@@ -73,6 +76,17 @@ export class AuthController {
       throw new BadRequestException(formattedErrors);
     }
     return this.authService.login(result.data.email, result.data.password);
+  }
+
+  /**
+   * Endpoint that extends a signed-in session.
+   *
+   * @route POST /auth/refresh
+   */
+  @Post('refresh')
+  @UseGuards(JwtAuthGuard)
+  refresh(@Req() req: express.Request & { user: { id: string; email: string } }) {
+    return this.authService.refreshSession(req.user);
   }
 
   /**

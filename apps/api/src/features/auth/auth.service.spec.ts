@@ -82,4 +82,18 @@ describe('AuthService & GoogleAuthRepository', () => {
 
     oauthSpy.mockRestore();
   });
+
+  it('issues a fresh token for a signed-in user', () => {
+    const sign = jest.fn().mockReturnValue('fresh-token');
+    const authService = new AuthService(
+      { sign } as never,
+      {} as never,
+      {} as never,
+    );
+
+    expect(
+      authService.refreshSession({ id: 'user-1', email: 'a@example.com' }),
+    ).toEqual({ token: 'fresh-token' });
+    expect(sign).toHaveBeenCalledWith({ sub: 'user-1', email: 'a@example.com' });
+  });
 });

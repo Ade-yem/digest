@@ -1,0 +1,15 @@
+.git
+.github
+node_modules
+apps/*/node_modules
+packages/*/node_modules
+apps/*/dist
+packages/*/dist
+apps/client
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+coverage
+.specs
+screens

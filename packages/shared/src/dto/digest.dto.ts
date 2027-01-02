@@ -5,9 +5,17 @@ export const LinkSummarySchema = z.object({
   anchorText: z.string().optional(),
   title: z.string().optional(),
   summary: z.string().optional(),
+  pinned: z.boolean().optional(),
 });
 
 export type LinkSummary = z.infer<typeof LinkSummarySchema>;
+
+export const PinDigestCardInputSchema = z.object({
+  url: z.string().url(),
+  pinned: z.boolean(),
+});
+
+export type PinDigestCardInput = z.infer<typeof PinDigestCardInputSchema>;
 
 export const DigestDtoSchema = z.object({
   id: z.string().uuid(),

@@ -114,6 +114,13 @@ export class AuthService {
     };
   }
 
+  /** Signs a new token for a user whose current one is still valid. */
+  refreshSession(user: { id: string; email: string }): { token: string } {
+    return {
+      token: this.jwtService.sign({ sub: user.id, email: user.email }),
+    };
+  }
+
   /**
    * Generates the Google OAuth2 consent screen URL.
    *

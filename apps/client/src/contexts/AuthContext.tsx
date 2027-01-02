@@ -3,6 +3,8 @@ import { authApi, clearToken, getToken, setToken as persistToken, UNAUTHORIZED_E
 import { decodeJwt, isTokenExpired } from '../lib/jwt';
 import { AuthContext, type AuthStatus, type AuthUser } from './auth-context';
 
+const RENEW_AFTER_MS = 24 * 60 * 60 * 1000;
+
 function buildUserFromToken(token: string, extra?: { name?: string; image?: string | null }): AuthUser | null {
   const payload = decodeJwt(token);
   if (!payload || isTokenExpired(payload)) return null;
@@ -34,6 +36,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
+  }, []);
+
+  // Renew on open and on return to the app: an installed PWA can stay in memory for days.
+  useEffect(() => {
+    const renew = async () => {
+      const current = getToken();
+      if (!current || document.visibilityState !== 'visible') return;
+      const issuedAt = decodeJwt(current)?.iat;
+      if (!issuedAt || Date.now() - issuedAt * 1000 < RENEW_AFTER_MS) return;
+
+      try {
+        const { token: renewed } = await authApi.refresh();
+        // Signed out or switched account while waiting: keep what is there now.
+        if (getToken() !== current) return;
+        persistToken(renewed);
+        setSession((session) => ({ ...session, token: renewed }));
+      } catch {
+        // Offline or server down: the current token still works. A 401 signs out above.
+      }
+    };
+
+    void renew();
+    document.addEventListener('visibilitychange', renew);
+    return () => document.removeEventListener('visibilitychange', renew);
   }, []);
 
   const applySession = useCallback((newToken: string, extra?: { name?: string; image?: string | null }) => {

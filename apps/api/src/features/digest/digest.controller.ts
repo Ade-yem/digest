@@ -3,6 +3,8 @@ import {
   Controller,
   Get,
   Post,
+  Patch,
+  Body,
   Param,
   Query,
   UseGuards,
@@ -13,7 +15,12 @@ import {
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { DigestService } from './digest.service';
 import { DigestOrchestratorService } from './digest-orchestrator.service';
-import { ApiResponse, DigestDto, DigestQueryParamsSchema } from '@repo/shared';
+import {
+  ApiResponse,
+  DigestDto,
+  DigestQueryParamsSchema,
+  PinDigestCardInputSchema,
+} from '@repo/shared';
 
 @Controller('digests')
 @UseGuards(JwtAuthGuard)
@@ -101,6 +108,36 @@ export class DigestController {
     return {
       data: digest,
       message: 'Digest retrieved',
+      error: null,
+      success: true,
+    };
+  }
+
+  @Patch(':id/cards/pin')
+  async pinCard(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() rawBody: unknown,
+  ): Promise<ApiResponse<DigestDto>> {
+    const parsed = PinDigestCardInputSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      throw new BadRequestException('Invalid pin payload');
+    }
+
+    const updated = await this.digestService.setCardPinned(
+      req.user.id,
+      id,
+      parsed.data.url,
+      parsed.data.pinned,
+    );
+
+    if (!updated) {
+      throw new NotFoundException('Digest not found');
+    }
+
+    return {
+      data: updated,
+      message: parsed.data.pinned ? 'Card pinned' : 'Card unpinned',
       error: null,
       success: true,
     };
