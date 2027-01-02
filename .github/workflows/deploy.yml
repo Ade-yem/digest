@@ -171,6 +171,8 @@ jobs:
           for i in $(seq 1 15); do
             if curl -fsS "http://127.0.0.1:${PORT_VAL}/health/live" >/dev/null 2>&1; then
               echo "-> Deployment healthy!"
+              echo "-> Cleaning up unused Docker images..."
+              docker image prune -af
               exit 0
             fi
             sleep 2
